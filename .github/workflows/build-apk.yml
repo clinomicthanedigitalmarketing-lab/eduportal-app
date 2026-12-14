@@ -35,6 +35,15 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
+      # Some plugins still use an old ProGuard setting that new Android build tools reject.
+      # Replace it with the supported one inside the downloaded plugin files.
+      - name: Fix old ProGuard setting in plugins
+        run: |
+          grep -rl "proguard-android.txt" "$HOME/.pub-cache/hosted" --include=build.gradle --include=build.gradle.kts \
+            | xargs -r sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g"
+          echo "Patched files:"
+          grep -rl "proguard-android-optimize.txt" "$HOME/.pub-cache/hosted" --include=build.gradle --include=build.gradle.kts || true
+
       - name: Build APK
         run: flutter build apk --release
 
